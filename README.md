@@ -1,2 +1,2 @@
 # Airbnb-Price-Analysis
-Key Influencing Factors &amp; Regression-Based Price Estimation
+Location vs. Listing: Explaining Airbnb Prices in New York City and Jersey City 
