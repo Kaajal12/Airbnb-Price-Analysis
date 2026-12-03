@@ -1,6 +1,10 @@
+from sklearn.compose import ColumnTransformer
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 from sklearn.model_selection import train_test_split
 import pandas as pd
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 import numpy as np
 
 #picking the four features neighborhood, distance to the city which is location, room type, and rooms
@@ -62,3 +66,34 @@ print("baseline mae log: ", mean_absolute_error(second_part["log_price"], value)
 # neighborhood median prices have a good starting point but we need to consider other features to improve our model
 
 # Building a Linear Regression Model
+# features 
+X = df[["neighbourhood_cleansed", "room_type", "accommodates", "dist_center"]]
+# target
+y = df["log_price"]
+
+# splitting data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=30)
+
+categorical_features = ["neighbourhood_cleansed", "room_type"]
+numerical_features = ["accommodates", "dist_center"]
+
+preprocessor = ColumnTransformer(
+    transformers=[
+        ("cat",  OneHotEncoder(handle_unknown="ignore"), categorical_features),
+        ("num", StandardScaler(), numerical_features),
+    ])
+
+# building the model
+my_model = Pipeline(steps=[("preprocessor", preprocessor), ("regressor", LinearRegression())])
+
+# training
+my_model.fit(X_train, y_train)
+
+# predicting
+predictions = my_model.predict(X_test)
+
+# Evaluation: these metrics are measuring errors in predicting log price
+print("Linear Regression RMSE: ", mean_squared_error(y_test, predictions) ** 0.5)
+print("Linear Regression MAE: ", mean_absolute_error(y_test, predictions))
+
+# adding these features does improve the model these both result in lower errors 
