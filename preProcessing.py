@@ -4,14 +4,15 @@ import pandas as pd
 import numpy as np
 
 #picking the four features neighborhood, distance to the city which is location, room type, and rooms
-columns = ["price", "neighbourhood_cleansed", "latitude", "longitude", "room_type", "accommodates",]
+columns = ["id", "price", "neighbourhood_cleansed", "latitude", "longitude", "room_type", "accommodates",]
 
 #reading in the csv files
 file_one = pd.read_csv("newYorkCity.csv", usecols=columns).assign(city="NYC")
 file_two = pd.read_csv("jerseyCity.csv", usecols=columns).assign(city="Jersey City")
 
 #make the dataframe
-df = pd.concat([file_one, file_two]).dropna()
+df = pd.concat([file_one, file_two], ignore_index=True).dropna()
+df=df.drop_duplicates(subset=["id"])
 
 #get rid of dollar sign in price
 df["price"] = df["price"].str.replace("$", "", regex=False).str.replace(",", "", regex = False).astype(float)
@@ -26,11 +27,21 @@ long = (df["longitude"] - amt["longitude"]) * 85
 df["dist_center"] = np.sqrt(lat**2 + long**2)
 
 #baseline/testing and training split
-
+# for each correct neighborhood in the correct city
 first_part, second_part = train_test_split(df, test_size=0.1, random_state=30)
-median = first_part.groupby("neighbourhood_cleansed")["price"].median()
+median = first_part.groupby(["city", "neighbourhood_cleansed"])["price"].median()
 
-value = first_part["neighbourhood_cleansed"].map(median)
+value = second_part.set_index(["city", "neighbourhood_cleansed"]).index.map(median)
 
-print("baseline rmse: ", mean_squared_error(first_part["price"], value) ** 0.5)
-print("baseline mae val: ", mean_absolute_error(first_part["price"], value))
+# Handle neighborhoods that don't appear in the training data
+value = value.fillna(first_part["price"].median())
+
+print(df.head())
+# evaluation
+# using second part here because evalutating the baseline on the test data
+
+
+# this shows if predictions are penalized for being off by a lot, in dollars
+print("baseline rmse: ", mean_squared_error(second_part["price"], value) ** 0.5)
+# this shows how much, if any, the predictions are off by on average, in dollars
+print("baseline mae val: ", mean_absolute_error(second_part["price"], value))
