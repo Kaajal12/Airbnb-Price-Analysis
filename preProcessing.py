@@ -45,3 +45,20 @@ print(df.head())
 print("baseline rmse: ", mean_squared_error(second_part["price"], value) ** 0.5)
 # this shows how much, if any, the predictions are off by on average, in dollars
 print("baseline mae val: ", mean_absolute_error(second_part["price"], value))
+
+# Model Building
+# predicting the log of the price instead of the price itself, since the log of the price is more normally distributed
+# considering only the median log price of the neighborhood in the city as a baseline model
+median = first_part.groupby(["city", "neighbourhood_cleansed"])["log_price"].median()
+value = second_part.set_index(["city", "neighbourhood_cleansed"]).index.map(median)
+
+# if a neighborhood is not in the training data, use the median log price of the training data instead
+value = pd.Series(value, index=second_part.index).fillna(first_part["log_price"].median())
+
+print("baseline rmse log: ", mean_squared_error(second_part["log_price"], value) ** 0.5)
+print("baseline mae log: ", mean_absolute_error(second_part["log_price"], value))
+
+# baseline model results: predictions are off by $138 on average
+# neighborhood median prices have a good starting point but we need to consider other features to improve our model
+
+# Building a Linear Regression Model
