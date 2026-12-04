@@ -8,4 +8,4 @@ Commands to run code (in order):
 1. brew install git-lfs (may take a few minutes)
 2. git lfs install
 3. git lfs pull
-4. python Models.py
+4. python Models.py or python(x) where x is the version number of python 
