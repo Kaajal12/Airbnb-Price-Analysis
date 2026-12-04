@@ -11,8 +11,8 @@ import numpy as np
 columns = ["id", "price", "neighbourhood_cleansed", "latitude", "longitude", "room_type", "accommodates",]
 
 #reading in the csv files
-file_one = pd.read_csv("newYorkCity.csv", usecols=columns).assign(city="NYC")
-file_two = pd.read_csv("jerseyCity.csv", usecols=columns).assign(city="Jersey City")
+file_one = pd.read_csv("LA.csv", usecols=columns).assign(city="LA")
+file_two = pd.read_csv("NYC.csv", usecols=columns).assign(city="NYC")
 
 #make the dataframe
 df = pd.concat([file_one, file_two], ignore_index=True).dropna()
@@ -62,7 +62,7 @@ value = pd.Series(value, index=second_part.index).fillna(first_part["log_price"]
 print("baseline rmse log: ", mean_squared_error(second_part["log_price"], value) ** 0.5)
 print("baseline mae log: ", mean_absolute_error(second_part["log_price"], value))
 
-# baseline model results: predictions are off by $138 on average
+# baseline model results: predictions are off by $275 on average
 # neighborhood median prices have a good starting point but we need to consider other features to improve our model
 
 # Building a Linear Regression Model
@@ -95,5 +95,73 @@ predictions = my_model.predict(X_test)
 # Evaluation: these metrics are measuring errors in predicting log price
 print("Linear Regression RMSE: ", mean_squared_error(y_test, predictions) ** 0.5)
 print("Linear Regression MAE: ", mean_absolute_error(y_test, predictions))
-
+print("Linear Regression R^2: ", my_model.score(X_test, y_test))
 # adding these features does improve the model these both result in lower errors 
+
+# currently, we have 2 models
+# Model 1: Baseline (neighborhood median prices)
+# Model 2: Linear Regression (all four features: neighborhood, room type, accommodates, and distance to the city center)
+
+# Model 3: Location-Only Regression Model
+X_location = df[["neighbourhood_cleansed", "dist_center"]]
+y_location = df["log_price"]
+
+X_train_loc, X_test_loc, y_train_loc, y_test_loc = train_test_split(X_location, y_location, test_size=0.1, random_state=30)
+categorical_features_loc = ["neighbourhood_cleansed"]
+numerical_features_loc = ["dist_center"]
+
+# creating a preprocessor for the location-only model
+preprocessor_loc = ColumnTransformer(
+    transformers=[
+        ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_features_loc),
+        ("num", StandardScaler(), numerical_features_loc),
+    ])
+
+# building the location-only model
+model_location = Pipeline(steps=[("preprocessor", preprocessor_loc), ("regressor", LinearRegression())])
+
+# training the model
+model_location.fit(X_train_loc, y_train_loc)
+
+# making predictions
+predictions_loc = model_location.predict(X_test_loc)
+
+print("Location-Only Regression RMSE: ", mean_squared_error(y_test_loc, predictions_loc) ** 0.5)
+print("Location-Only Regression MAE: ", mean_absolute_error(y_test_loc, predictions_loc))
+print("Location-Only Regression R^2: ", model_location.score(X_test_loc, y_test_loc))
+
+# The R^2 value achieved is 0.29, meaning that the neighborhood and distance to the city center explain about 29% of the variance in log price. 
+# This indicates that while location can be an important factor, there are other significant factors affecting the price that are not captured by this model.
+
+# Model 4: Property-Only Regression Model
+X_property = df[["room_type", "accommodates"]]
+y_property = df["log_price"]
+
+X_train_prop, X_test_prop, y_train_prop, y_test_prop = train_test_split(X_property, y_property, test_size=0.1, random_state=30)
+
+categorical_features_prop = ["room_type"]
+numerical_features_prop = ["accommodates"]
+
+preprocessor_prop = ColumnTransformer(
+    transformers=[
+        ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_features_prop),
+        ("num", StandardScaler(), numerical_features_prop),
+    ])
+
+# building the property-only model
+model_property = Pipeline(steps=[("preprocessor", preprocessor_prop), ("regressor", LinearRegression())])
+
+# training the model
+model_property.fit(X_train_prop, y_train_prop)
+
+# making predictions
+predictions_prop = model_property.predict(X_test_prop)
+
+print("Property-Only Regression RMSE: ", mean_squared_error(y_test_prop, predictions_prop) ** 0.5)
+print("Property-Only Regression MAE: ", mean_absolute_error(y_test_prop, predictions_prop))
+print("Property-Only Regression R^2: ", model_property.score(X_test_prop, y_test_prop))
+
+# The model that performed the best was Model 2, the Linear Regression model that used all four features: neighborhood, room type, accommodates, and distance to the city center.
+# The results are showing that property features are a stronger predictor of prices than location features
+# Location-only R²: 28.64% — Neighborhood and distance explain 28.64% of price variation.
+# Property-only R²: 41.94% — Room type and accommodates explain 41.94% of price variation.
