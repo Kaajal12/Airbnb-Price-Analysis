@@ -6,6 +6,7 @@ import pandas as pd
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 import numpy as np
+import matplotlib.pyplot as plt
 
 #picking the four features neighborhood, distance to the city which is location, room type, and rooms
 columns = ["id", "price", "neighbourhood_cleansed", "latitude", "longitude", "room_type", "accommodates",]
@@ -29,6 +30,8 @@ amt = df.groupby("city")[["latitude", "longitude"]].transform("median")
 lat = (df["latitude"] - amt["latitude"]) * 111
 long = (df["longitude"] - amt["longitude"]) * 85
 df["dist_center"] = np.sqrt(lat**2 + long**2)
+
+df.to_csv("preProcessedData.csv.gz", index = False)
 
 #baseline/testing and training split
 # for each correct neighborhood in the correct city
@@ -165,3 +168,9 @@ print("Property-Only Regression R^2: ", model_property.score(X_test_prop, y_test
 # The results are showing that property features are a stronger predictor of prices than location features
 # Location-only R²: 28.64% — Neighborhood and distance explain 28.64% of price variation.
 # Property-only R²: 41.94% — Room type and accommodates explain 41.94% of price variation.
+
+plt.scatter(y_test, predictions, alpha = 0.2)
+plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], color = "red")
+plt.xlabel("True value for price")
+plt.ylabel("Predicted value for price")
+plt.show()
