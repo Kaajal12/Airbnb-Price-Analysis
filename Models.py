@@ -173,4 +173,8 @@ plt.scatter(y_test, predictions, alpha = 0.2)
 plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], color = "red")
 plt.xlabel("True value for price")
 plt.ylabel("Predicted value for price")
+plt.title("Model Price Predictions vs. True Test Values")
 plt.show()
+
+# model works well for average-priced items
+# loses some accuracy at the low and high extremes 
