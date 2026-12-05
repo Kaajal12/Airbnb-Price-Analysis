@@ -24,7 +24,7 @@ df=df.drop_duplicates(subset=["id"])
 #get rid of dollar sign in price
 df["price"] = df["price"].str.replace("$", "", regex=False).str.replace(",", "", regex = False).astype(float)
 
-#getting the distance values
+#removing outliers
 df = df[df["price"].between(*df["price"].quantile([0.01, 0.99]))]
 df["log_price"] = np.log(df["price"])
 
