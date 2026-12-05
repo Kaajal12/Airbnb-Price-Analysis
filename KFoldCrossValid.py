@@ -23,10 +23,12 @@ five_fold = []
 
 for i, j in feature.items():
     val = pd.get_dummies(first_part[j])
-    result = cross_val_score(LinearRegression(), val, training, cv = 5)
-    five_fold.append((i, result.mean()))
+    rmse = -cross_val_score(LinearRegression(), val, training, cv = 5, scoring = "neg_root_mean_squared_error").mean()
+    mae = -cross_val_score(LinearRegression(), val, training, cv = 5, scoring = "neg_mean_absolute_error").mean()
+    r2 = cross_val_score(LinearRegression(), val, training, cv = 5, scoring = "r2").mean()
+    five_fold.append((i, rmse, mae, r2))
 
-frame = pd.DataFrame(five_fold, columns=["Specific model", "RMSE"])
+frame = pd.DataFrame(five_fold, columns=["Specific model", "RMSE", "MAE", "R2"])
 print(frame.to_string(index=False))
 
 #data exploring is through the plots
