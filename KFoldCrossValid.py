@@ -37,7 +37,7 @@ print(frame.to_string(index=False))
 #about 0.4 for rental
 # with both features it is about 0.6
  
-plt.bar(frame["Specific model"], frame["RMSE"])
+plt.bar(frame["Specific model"], frame["R2"])
 plt.title("5-fold R Squared")
 plt.ylabel("R Squared")
 #adds to fact that listing matters more than location
