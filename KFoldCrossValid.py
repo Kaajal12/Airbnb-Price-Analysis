@@ -32,7 +32,6 @@ frame = pd.DataFrame(five_fold, columns=["Specific model", "RMSE", "MAE", "R2"])
 print(frame.to_string(index=False))
 
 #data exploring is through the plots
-#rmse to show improvement for k fold cross validation
 #where for only location about 0.3 where distance/neighborhood have 0.3 change in price
 #about 0.4 for rental
 # with both features it is about 0.6
