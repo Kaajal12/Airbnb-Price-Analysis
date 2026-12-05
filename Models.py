@@ -1,4 +1,6 @@
 from sklearn.compose import ColumnTransformer
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 from sklearn.model_selection import train_test_split
@@ -178,3 +180,66 @@ plt.show()
 
 # model works well for average-priced items
 # loses some accuracy at the low and high extremes 
+
+
+# K-Means Clustering ML Algorthithm
+X_property_cluster = df[["room_type", "accommodates"]]
+
+preprocessor_cluster = ColumnTransformer(
+    transformers=[
+        ("cat", OneHotEncoder(handle_unknown="ignore"), ["room_type"]),
+        ("num", StandardScaler(), ["accommodates"]),
+    ])
+
+X_processed = preprocessor_cluster.fit_transform(X_property_cluster)
+
+# fidn the best number of clusters using silhouette score
+silhouette_scores = []
+for n_clusters in range(2, 11):
+    kmeans = KMeans(n_clusters=n_clusters, random_state=30, n_init=10)
+    cluster_labels = kmeans.fit_predict(X_processed)
+    silhouette_avg = silhouette_score(X_processed, cluster_labels, sample_size=min(1000, len(X_processed)), random_state=30)
+    silhouette_scores.append(silhouette_avg)
+
+scores_df = pd.DataFrame({"K": list(range(2, 11)), "silhouette_score": silhouette_scores})
+
+print("Silhouette Scores for Different K Values:")
+print(scores_df)
+
+# Plotting the silhouette scores to visualize the best number of clusters
+plt.plot(scores_df["K"], scores_df["silhouette_score"], marker='o')
+plt.title("Silhouette Scores for Different K Values")
+plt.xlabel("Number of Clusters (K)")
+plt.ylabel("Silhouette Score")
+plt.xticks(range(2, 11))
+plt.grid()
+plt.show()
+
+# training the final KMeans model with the best number of clusters
+best_k = scores_df.loc[scores_df["silhouette_score"].idxmax(), "K"]
+kmeans_final = KMeans(n_clusters=int(best_k), random_state=30, n_init=10)
+df["cluster"] = kmeans_final.fit_predict(X_processed)
+
+# analyzing the prices across cluters
+cluster_results = df.groupby("cluster")["price"].agg(["mean", "median", "count"]).reset_index()
+print("Cluster Analysis Results:")
+print(cluster_results)
+
+room = pd.crosstab(df["cluster"], df["room_type"], normalize="index") * 100
+print("Room Type Distribution Across Clusters (%):")
+print(room)
+
+# visualize median prices across clusters
+plt.bar(cluster_results["cluster"], cluster_results["median"])
+plt.title("Median Prices Across Clusters")
+plt.xlabel("Cluster")
+plt.ylabel("Median Price")
+plt.show()
+
+# average accomodation capacity
+plt.figure(figsize=(10, 6))
+plt.bar(cluster_results["cluster"], df.groupby("cluster")["accommodates"].mean())
+plt.title("Average Accommodation Capacity Across Clusters")
+plt.xlabel("Cluster")
+plt.ylabel("Average Accommodates")
+plt.show()
