@@ -9,3 +9,7 @@ Commands to run code (in order):
 2. git lfs install
 3. git lfs pull
 4. python Models.py or python(x) where x is the version number of python 
+
+Tech Stack & Technological Tools: Python, Visual Studio Code, Github, Git
+
+Dataset: Inside Airbnb
