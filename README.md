@@ -16,3 +16,5 @@ Commands to run code (in order):
 Tech Stack & Technological Tools: Python, Visual Studio Code, Github, Git
 
 Dataset: Inside Airbnb
+
+https://drive.google.com/file/d/1T-KUDrJ7Y79x7RuTnYqQVanYMjfNAhzF/view?usp=sharing
