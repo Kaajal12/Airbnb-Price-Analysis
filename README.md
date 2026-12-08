@@ -23,6 +23,6 @@ Interim Report: https://docs.google.com/document/d/1DN5FPwTif6P31jCXlrEp1yCcU74H
 
 Final Report:  https://docs.google.com/document/d/10Q3eTiJ_uWDKo461S9YK5KGac6Q5e_pvBTeA1XzBW20/edit?usp=sharing
 
-Slides Presentation: https://docs.google.com/document/d/10Q3eTiJ_uWDKo461S9YK5KGac6Q5e_pvBTeA1XzBW20/edit?usp=sharing
+Slides Presentation: https://docs.google.com/presentation/d/1hCNFRQOlSmfpAlofPamI7Q43JfIzluKEDEpxzRiRKNg/edit?usp=sharing
 
 Video Presentation: https://drive.google.com/file/d/1T-KUDrJ7Y79x7RuTnYqQVanYMjfNAhzF/view?usp=sharing
